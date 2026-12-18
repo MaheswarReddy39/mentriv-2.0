@@ -1,6 +1,9 @@
 import { Router } from 'express';
-import { query } from 'express-validator';
+import { body, query } from 'express-validator';
 import {
+  createTeacherAssignment,
+  createTeacherClass,
+  createTeacherMcq,
   getTeacherAssignments,
   getTeacherClasses,
   getTeacherDashboard,
@@ -72,6 +75,53 @@ router.get(
   requireRole('teacher'),
   validate([courseQueryRule]),
   getTeacherMcqs
+);
+router.post(
+  '/classes',
+  requireAuth,
+  requireRole('teacher'),
+  validate([
+    body('courseId').optional({ values: 'falsy' }).isMongoId().withMessage('Invalid course id'),
+    body('selectedCourseId')
+      .optional({ values: 'falsy' })
+      .isMongoId()
+      .withMessage('Invalid selected course id'),
+    body('title').trim().notEmpty().withMessage('Title is required'),
+  ]),
+  createTeacherClass
+);
+router.post(
+  '/assignments',
+  requireAuth,
+  requireRole('teacher'),
+  validate([
+    body('courseId').optional({ values: 'falsy' }).isMongoId().withMessage('Invalid course id'),
+    body('selectedCourseId')
+      .optional({ values: 'falsy' })
+      .isMongoId()
+      .withMessage('Invalid selected course id'),
+    body('courseIds').optional().isArray({ min: 1 }).withMessage('Select at least one course'),
+    body('courseIds.*').optional().isMongoId().withMessage('Invalid course id'),
+    body('title').trim().notEmpty().withMessage('Title is required'),
+  ]),
+  createTeacherAssignment
+);
+router.post(
+  '/mcqs',
+  requireAuth,
+  requireRole('teacher'),
+  validate([
+    body('courseId').optional({ values: 'falsy' }).isMongoId().withMessage('Invalid course id'),
+    body('selectedCourseId')
+      .optional({ values: 'falsy' })
+      .isMongoId()
+      .withMessage('Invalid selected course id'),
+    body('courseIds').optional().isArray({ min: 1 }).withMessage('Select at least one course'),
+    body('courseIds.*').optional().isMongoId().withMessage('Invalid course id'),
+    body('title').trim().notEmpty().withMessage('Title is required'),
+    body('questions').optional().isArray().withMessage('Questions must be an array'),
+  ]),
+  createTeacherMcq
 );
 router.get(
   '/submissions',
